@@ -1,0 +1,18 @@
+-- 08 · Every member's tally
+-- Difficulty: 4 of 5
+-- Concepts: left join, count(column), filter
+--
+-- Show EVERY member, including anyone who has never borrowed, with:
+-- their name, their total number of loans as loans, and how many books they
+-- have out right now as books_out. Sort by name.
+--
+-- Output columns: name, loans, books_out
+-- Order matters: yes
+--
+-- Hint: A member with no loans must still appear with 0 and 0. Which join keeps them?
+-- Hint: count(l.id) counts loans; count(l.id) filter (where l.returned_on is null)
+--       counts only the open ones. (Portable: sum(case when ... then 1 else 0 end).)
+--
+-- Check it: python3 check.py 2026-12-06 08
+-- Write your query below this line.
+

@@ -1,0 +1,17 @@
+-- 07 · Never borrowed
+-- Difficulty: 4 of 5
+-- Concepts: not exists or left join ... is null
+--
+-- Which books have never been lent out, not even once?
+-- Show the title and author.
+--
+-- Output columns: title, author
+-- Order matters: no
+--
+-- Hint: You're looking for books with no matching row in loans.
+-- Hint: where not exists (select 1 from loans l where l.book_id = b.id)
+--       or: left join loans l on ... where l.id is null
+--
+-- Check it: python3 check.py 2026-12-06 07
+-- Write your query below this line.
+

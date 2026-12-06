@@ -1,0 +1,17 @@
+-- 03 · Genre by genre
+-- Difficulty: 2 of 5
+-- Concepts: group by, count, avg, round
+--
+-- For each genre, show the genre, how many books it has as book_count, and
+-- their average page count rounded to a whole number as avg_pages.
+-- Most books first; break ties by genre A to Z.
+--
+-- Output columns: genre, book_count, avg_pages
+-- Order matters: yes
+--
+-- Hint: group by genre gives one row per genre.
+-- Hint: round(avg(pages)) rounds to 0 decimal places. Sort on two keys: book_count desc, genre
+--
+-- Check it: python3 check.py 2026-12-06 03
+-- Write your query below this line.
+

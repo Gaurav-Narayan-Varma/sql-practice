@@ -1,13 +1,24 @@
 #!/usr/bin/env python3
-"""Check your answers to the SQL practice exercises.
+"""Daily SQL challenges.
 
-  python3 check.py              check every exercise
-  python3 check.py 3 6          check exercises 03 and 06
-  python3 check.py 6 --show     also print your result
-  python3 check.py 6 --expected also print the expected result
-  python3 check.py --build      write practice.db to explore with the sqlite3 CLI
+Each morning there's a folder in days/ named by date, e.g. days/2026-12-06/:
+  schema.sql   the tables for the day: read this first
+  seed.sql     the rows in them
+  01_*.sql …   the challenges, easiest first. Write your query under the comments.
+  answers/     worked answers (try the hints first)
 
-Needs only Python 3 (SQLite is built in).
+  python3 check.py                     check every challenge in the latest day
+  python3 check.py 3 5                 check challenges 03 and 05 in the latest day
+  python3 check.py 2026-12-04          check every challenge from another day
+  python3 check.py 2026-12-04 7        check one challenge from another day
+  python3 check.py 3 --show            also print what your query returned
+  python3 check.py 3 --expected        also print the expected output (not the SQL)
+  python3 check.py --build             write the latest day's practice.db for the sqlite3 CLI
+  python3 check.py --days              list the days
+
+Column names don't have to match; the number of columns, the values and the row count
+do, and the order too when a challenge says "Order matters: yes". Decimals are compared
+to 2 places. Needs only Python 3 (SQLite is built in).
 """
 import re
 import sqlite3
@@ -15,23 +26,26 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-LEVELS = ("beginner", "intermediate")
+DAYS = ROOT / "days"
+DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
-def new_db(path=":memory:"):
+def all_days():
+    if not DAYS.is_dir():
+        return []
+    return sorted(d for d in DAYS.iterdir() if d.is_dir() and DATE.fullmatch(d.name))
+
+
+def new_db(day, path=":memory:"):
     db = sqlite3.connect(path)
     for f in ("schema.sql", "seed.sql"):
-        db.executescript((ROOT / "db" / f).read_text())
+        db.executescript((day / f).read_text())
     db.commit()
     return db
 
 
-def exercises():
-    out = []
-    for lvl in LEVELS:
-        for f in sorted((ROOT / "exercises" / lvl).glob("*.sql")):
-            out.append((f.name[:2], lvl, f))
-    return out
+def challenges(day):
+    return [(f.name[:2], f) for f in sorted(day.glob("[0-9][0-9]_*.sql"))]
 
 
 def strip_comments(sql):
@@ -86,27 +100,43 @@ def table(cols, rows, limit=30):
 
 
 def main(argv):
+    days = all_days()
+    if not days:
+        print("No days yet: add a folder like days/2026-12-06/.")
+        return 1
+    if "--days" in argv:
+        for d in days:
+            print(f"  {d.name}  {len(challenges(d))} challenges")
+        return 0
+
+    named = [a for a in argv if DATE.fullmatch(a)]
+    day = DAYS / named[0] if named else days[-1]
+    if not day.is_dir():
+        print(f"No folder days/{day.name}. Days available: {', '.join(d.name for d in days)}")
+        return 1
+
     if "--build" in argv:
-        target = ROOT / "practice.db"
+        target = day / "practice.db"
         target.unlink(missing_ok=True)
-        new_db(str(target)).close()
-        print(f"Wrote {target.name}. Explore it with:  sqlite3 {target.name}")
+        new_db(day, str(target)).close()
+        rel = target.relative_to(ROOT)
+        print(f"Wrote {rel}. Explore it with:  sqlite3 {rel}")
         return 0
 
     show, expected = "--show" in argv, "--expected" in argv
     wanted = {a.zfill(2) for a in argv if a.isdigit()}
-    todo = [e for e in exercises() if not wanted or e[0] in wanted]
+    todo = [c for c in challenges(day) if not wanted or c[0] in wanted]
     if not todo:
-        print("No matching exercises. Use numbers 1 to 15.")
+        print(f"No matching challenges in {day.name}.")
         return 1
 
-    db = new_db()
+    print(f"{day.name}\n")
+    db = new_db(day)
     passed = 0
-    for num, lvl, path in todo:
+    for num, path in todo:
         text = path.read_text()
         ordered = bool(re.search(r"^-- Order matters: yes", text, re.M))
-        sol_text = (ROOT / "exercises" / "answers" / lvl / path.name).read_text()
-        want = run(db, strip_comments(sol_text))
+        want = run(db, strip_comments((day / "answers" / path.name).read_text()))
         sql = strip_comments(text)
         name = path.stem[3:].replace("_", " ")
         if not sql:

@@ -1,0 +1,18 @@
+-- 09 · Most borrowed in each genre
+-- Difficulty: 5 of 5
+-- Concepts: with (CTE), count, row_number() over
+--
+-- For each genre that has had any loans, find its most borrowed book. Show genre,
+-- title, and the number of loans as times_borrowed. If books tie, pick the one
+-- whose title comes first A to Z. One row per genre, sorted by genre.
+--
+-- Output columns: genre, title, times_borrowed
+-- Order matters: yes
+--
+-- Hint: Step 1: count loans per book (join books to loans, group by book).
+-- Hint: Step 2: row_number() over (partition by genre order by times_borrowed desc, title)
+--       then keep row number 1. Put each step in a with block.
+--
+-- Check it: python3 check.py 2026-12-06 09
+-- Write your query below this line.
+

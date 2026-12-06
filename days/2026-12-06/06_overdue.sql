@@ -1,0 +1,18 @@
+-- 06 · Overdue
+-- Difficulty: 3 of 5
+-- Concepts: date arithmetic, and, cast
+--
+-- Today is 2026-12-06. List the loans that are still out AND past their due
+-- date: the member's name, the book's title, and how many whole days overdue
+-- as days_overdue. Most overdue first.
+--
+-- Output columns: name, title, days_overdue
+-- Order matters: yes
+--
+-- Hint: A book due today (due_on = '2026-12-06') is not overdue yet.
+-- Hint: In SQLite, julianday(a) - julianday(b) gives the days between two dates;
+--       wrap it in cast(... as integer). (Postgres: date '2026-12-06' - due_on::date.)
+--
+-- Check it: python3 check.py 2026-12-06 06
+-- Write your query below this line.
+
