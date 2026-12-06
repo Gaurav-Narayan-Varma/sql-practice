@@ -2,8 +2,7 @@
 """Daily SQL challenges.
 
 Each morning there's a folder in days/ named by date, e.g. days/2026-12-06/:
-  schema.sql   the tables for the day: read this first
-  seed.sql     the rows in them
+  database.sql the tables and their rows: read this first
   01_*.sql …   the challenges, easiest first. Write your query under the comments.
   answers/     worked answers (try the hints first)
 
@@ -38,7 +37,7 @@ def all_days():
 
 def new_db(day, path=":memory:"):
     db = sqlite3.connect(path)
-    for f in ("schema.sql", "seed.sql"):
+    for f in ("database.sql",):
         db.executescript((day / f).read_text())
     db.commit()
     return db
