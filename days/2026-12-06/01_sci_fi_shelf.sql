@@ -4,3 +4,7 @@
 --
 -- Output columns: title, published_year
 
+select title, published_year
+from books
+where genre = 'sci-fi'
+order by published_year desc

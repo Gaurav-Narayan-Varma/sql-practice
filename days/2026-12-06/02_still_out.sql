@@ -5,3 +5,7 @@
 --
 -- Output columns: id, book_id, borrowed_on
 
+select id, book_id, borrowed_on
+from loans
+where returned_on is null
+order by borrowed_on asc
