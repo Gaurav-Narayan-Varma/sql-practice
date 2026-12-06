@@ -1,12 +1,10 @@
--- 09 · Totals for the whole table
--- Concepts: count, sum, avg, round without group by
+-- Difficulty: 2 of 5
 --
 -- In one row, show figures for published posts only: how many there are
 -- as post_count, their total views as total_views, and their average views
 -- rounded to 1 decimal place as avg_views.
 --
 -- Output columns: post_count, total_views, avg_views
--- Order matters: no
 --
 -- Why it works:
 --   With no group by, every row that survives the where becomes one big group,

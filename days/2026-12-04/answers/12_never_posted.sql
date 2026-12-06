@@ -1,10 +1,8 @@
--- 12 · Never posted
--- Concepts: subquery, not exists
+-- Difficulty: 3 of 5
 --
 -- Find the names of users who have never written a post.
 --
 -- Output columns: name
--- Order matters: no
 --
 -- Why it works:
 --   The correlated subquery runs once per user and checks for any post by them.

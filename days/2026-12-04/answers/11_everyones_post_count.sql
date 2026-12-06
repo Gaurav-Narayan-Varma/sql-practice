@@ -1,11 +1,9 @@
--- 11 · Everyone's post count
--- Concepts: left join, count(column)
+-- Difficulty: 3 of 5
 --
 -- Show every user's id, name and how many posts they have written
 -- as post_count, INCLUDING users with zero posts. Sort by id.
 --
 -- Output columns: id, name, post_count
--- Order matters: yes
 --
 -- Why it works:
 --   The left join keeps users with no posts as one row whose post columns are null.

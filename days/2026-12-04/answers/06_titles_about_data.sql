@@ -1,11 +1,9 @@
--- 06 · Searching text
--- Concepts: like, wildcards, lower()
+-- Difficulty: 2 of 5
 --
 -- Find every post whose title contains the word "data" anywhere in it,
 -- in any capitalisation ("Data", "database" ...). Show just the title.
 --
 -- Output columns: title
--- Order matters: no
 --
 -- Why it works:
 --   % stands for any run of characters, including none, so '%data%' finds

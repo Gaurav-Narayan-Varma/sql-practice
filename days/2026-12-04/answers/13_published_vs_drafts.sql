@@ -1,12 +1,10 @@
--- 13 · Published versus drafts
--- Concepts: conditional aggregation, filter
+-- Difficulty: 4 of 5
 --
 -- For each user who has at least one post, show their name,
 -- the number of published posts as published and the number of drafts as drafts,
 -- in ONE row per user. Sort by name.
 --
 -- Output columns: name, published, drafts
--- Order matters: yes
 --
 -- Why it works:
 --   filter lets each aggregate look at only some rows of the group,

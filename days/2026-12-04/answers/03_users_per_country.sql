@@ -1,12 +1,10 @@
--- 03 · Users per country
--- Concepts: group by, count
+-- Difficulty: 2 of 5
 --
 -- For each country, count how many users live there.
 -- Show the country and the count as user_count, biggest count first;
 -- break ties by country A to Z.
 --
 -- Output columns: country, user_count
--- Order matters: yes
 --
 -- Why it works:
 --   Each group becomes one output row and count(*) counts the rows in it.

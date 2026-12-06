@@ -1,17 +1,9 @@
--- 02 · Top five posts
--- Concepts: order by ... desc, limit
+-- Difficulty: 1 of 5
 --
 -- Find the 5 most-viewed published posts.
 -- Show the title and views, highest views first.
 --
 -- Output columns: title, views
--- Order matters: yes
---
--- Hint: Only posts with status = 'published' count.
--- Hint: Sort descending, then keep the first rows with limit.
---
--- Check it: python3 check.py 2026-12-04 02
--- Write your query below this line.
 
 select title, views
 from posts

@@ -1,11 +1,9 @@
--- 07 · A date range
--- Concepts: comparing dates, half-open ranges
+-- Difficulty: 3 of 5
 --
 -- List the posts created from 10 October 2025 through 12 December 2025,
 -- including both of those days. Show title and created_at, oldest first.
 --
 -- Output columns: title, created_at
--- Order matters: yes
 --
 -- Why it works:
 --   '2025-12-12 17:25' sorts after '2025-12-12', so between ... and '2025-12-12'

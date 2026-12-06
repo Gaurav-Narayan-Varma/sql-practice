@@ -1,15 +1,6 @@
--- 01 · The sci-fi shelf
 -- Difficulty: 1 of 5
--- Concepts: select, where, order by
 --
 -- List every sci-fi book: its title and published_year, newest first.
 --
 -- Output columns: title, published_year
--- Order matters: yes
---
--- Hint: genre holds lowercase values like 'sci-fi'.
--- Hint: order by published_year desc
---
--- Check it: python3 check.py 2026-12-06 01
--- Write your query below this line.
 

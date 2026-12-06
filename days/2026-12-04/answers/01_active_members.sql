@@ -1,11 +1,9 @@
--- 01 · Active members
--- Concepts: select, where, order by
+-- Difficulty: 1 of 5
 --
 -- List the name and email of every active user,
 -- sorted alphabetically by name.
 --
 -- Output columns: name, email
--- Order matters: yes
 --
 -- Why it works:
 --   where keeps only the matching rows; order by runs last and sorts what is left.

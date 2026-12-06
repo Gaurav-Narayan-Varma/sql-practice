@@ -1,12 +1,10 @@
--- 08 · Labelling with case
--- Concepts: case when ... then ... else ... end
+-- Difficulty: 2 of 5
 --
 -- Label every published post by its views: 'hit' for 2000 or more,
 -- 'solid' for 1000 to 1999, and 'quiet' for anything less.
 -- Show title, views and the label as label, most views first.
 --
 -- Output columns: title, views, label
--- Order matters: yes
 --
 -- Why it works:
 --   Because case stops at the first branch that is true, the second branch

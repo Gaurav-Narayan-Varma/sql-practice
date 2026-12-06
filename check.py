@@ -17,7 +17,7 @@ Each morning there's a folder in days/ named by date, e.g. days/2026-12-06/:
   python3 check.py --days              list the days
 
 Column names don't have to match; the number of columns, the values and the row count
-do, and the order too when a challenge says "Order matters: yes". Decimals are compared
+do, and the order too when the challenge asks for one (the answer sorts). Decimals are compared
 to 2 places. Needs only Python 3 (SQLite is built in).
 """
 import re
@@ -51,6 +51,12 @@ def challenges(day):
 def strip_comments(sql):
     sql = re.sub(r"/\*.*?\*/", "", sql, flags=re.S)
     return "\n".join(l for l in sql.splitlines() if not l.strip().startswith("--")).strip()
+
+
+def sorts_output(sql):
+    """True if the query's final order by sorts the output (not one inside over (...))."""
+    m = list(re.finditer(r"\border\s+by\b", sql, re.I))
+    return bool(m) and "(" not in sql[m[-1].end():] and ")" not in sql[m[-1].end():]
 
 
 def run(db, sql):
@@ -135,8 +141,9 @@ def main(argv):
     passed = 0
     for num, path in todo:
         text = path.read_text()
-        ordered = bool(re.search(r"^-- Order matters: yes", text, re.M))
-        want = run(db, strip_comments((day / "answers" / path.name).read_text()))
+        answer = strip_comments((day / "answers" / path.name).read_text())
+        ordered = sorts_output(answer)
+        want = run(db, answer)
         sql = strip_comments(text)
         name = path.stem[3:].replace("_", " ")
         if not sql:

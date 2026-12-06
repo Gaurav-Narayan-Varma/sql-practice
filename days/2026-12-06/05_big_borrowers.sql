@@ -1,16 +1,7 @@
--- 05 · Big borrowers
 -- Difficulty: 3 of 5
--- Concepts: join, group by, having
 --
 -- Which members have borrowed at least 5 times in total (returned or not)?
 -- Show their name and the number of loans as loan_count.
 --
 -- Output columns: name, loan_count
--- Order matters: no
---
--- Hint: Count loans per member, then keep only the big groups.
--- Hint: group by m.id ... having count(*) >= 5
---
--- Check it: python3 check.py 2026-12-06 05
--- Write your query below this line.
 

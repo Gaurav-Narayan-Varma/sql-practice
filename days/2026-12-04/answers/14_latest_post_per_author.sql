@@ -1,12 +1,10 @@
--- 14 · Each author's latest post
--- Concepts: CTE (with), row_number() over
+-- Difficulty: 5 of 5
 --
 -- For each user who has written anything, show their name,
 -- the title of their most recent post as latest_title,
 -- and when it was created as created_at. Sort by name.
 --
 -- Output columns: name, latest_title, created_at
--- Order matters: yes
 --
 -- Why it works:
 --   A window function numbers rows without collapsing them the way group by would,

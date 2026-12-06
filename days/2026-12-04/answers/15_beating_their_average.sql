@@ -1,12 +1,10 @@
--- 15 · Beating their own average
--- Concepts: CTE or window avg, round
+-- Difficulty: 5 of 5
 --
 -- Find posts that got more views than their author's average
 -- across all of that author's posts. Show the title, views, and the
 -- author's average rounded to 1 decimal place as author_avg.
 --
 -- Output columns: title, views, author_avg
--- Order matters: no
 --
 -- Why it works:
 --   Comparing a row to its own group needs the group figure on every row:

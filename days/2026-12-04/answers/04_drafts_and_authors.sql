@@ -1,11 +1,9 @@
--- 04 · Drafts and their authors
--- Concepts: inner join, table aliases
+-- Difficulty: 2 of 5
 --
 -- List every draft post with the name of the person who wrote it.
 -- Show the post title and the author's name as author.
 --
 -- Output columns: title, author
--- Order matters: no
 --
 -- Why it works:
 --   An inner join pairs each post with its matching user.

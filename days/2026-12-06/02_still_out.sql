@@ -1,16 +1,7 @@
--- 02 · Still out
 -- Difficulty: 1 of 5
--- Concepts: is null
 --
 -- Which loans haven't been returned yet? Show the loan id, book_id and
 -- borrowed_on, oldest loan first.
 --
 -- Output columns: id, book_id, borrowed_on
--- Order matters: yes
---
--- Hint: A book that is still out has no returned_on: the column is null.
--- Hint: returned_on = null never matches anything. Use returned_on is null.
---
--- Check it: python3 check.py 2026-12-06 02
--- Write your query below this line.
 

@@ -1,11 +1,9 @@
--- 10 · Each value once
--- Concepts: distinct, join
+-- Difficulty: 3 of 5
 --
 -- Which countries have at least one user with a draft post?
 -- List each country once, A to Z.
 --
 -- Output columns: country
--- Order matters: yes
 --
 -- Why it works:
 --   The join makes one row per draft, so a country with two drafts shows up twice.

@@ -1,16 +1,7 @@
--- 04 · Who has what
 -- Difficulty: 2 of 5
--- Concepts: joining three tables
 --
 -- For every book that is out right now, show who has it (the member's name),
 -- the book's title, and its due_on date. Earliest due date first.
 --
 -- Output columns: name, title, due_on
--- Order matters: yes
---
--- Hint: loans connects the other two: loans.member_id -> members.id, loans.book_id -> books.id.
--- Hint: from loans l join members m on ... join books b on ... where l.returned_on is null
---
--- Check it: python3 check.py 2026-12-06 04
--- Write your query below this line.
 
