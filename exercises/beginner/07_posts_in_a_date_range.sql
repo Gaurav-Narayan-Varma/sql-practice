@@ -1,0 +1,16 @@
+-- 07 · A date range  (Beginner)
+-- Concepts: comparing dates, half-open ranges
+--
+-- List the posts created from 10 October 2025 through 12 December 2025,
+-- including both of those days. Show title and created_at, oldest first.
+--
+-- Output columns: title, created_at
+-- Order matters: yes
+--
+-- Hint: created_at is text like '2025-12-12 17:25', and text compares letter by letter.
+-- Hint: between '2025-10-10' and '2025-12-12' stops at '2025-12-12' exactly, so it misses
+--       anything later that day. Try: >= the first day and < the day after the last.
+--
+-- Check it: python3 check.py 07
+-- Write your query below this line.
+

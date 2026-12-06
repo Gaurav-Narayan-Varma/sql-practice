@@ -1,0 +1,16 @@
+-- 09 · Totals for the whole table  (Beginner)
+-- Concepts: count, sum, avg, round without group by
+--
+-- In one row, show figures for published posts only: how many there are
+-- as post_count, their total views as total_views, and their average views
+-- rounded to 1 decimal place as avg_views.
+--
+-- Output columns: post_count, total_views, avg_views
+-- Order matters: no
+--
+-- Hint: Aggregates without a group by treat the whole (filtered) table as one group.
+-- Hint: round(avg(views), 1)
+--
+-- Check it: python3 check.py 09
+-- Write your query below this line.
+

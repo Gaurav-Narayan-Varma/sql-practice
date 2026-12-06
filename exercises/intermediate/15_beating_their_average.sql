@@ -1,0 +1,17 @@
+-- 15 · Beating their own average  (Intermediate)
+-- Concepts: CTE or window avg, round
+--
+-- Find posts that got more views than their author's average
+-- across all of that author's posts. Show the title, views, and the
+-- author's average rounded to 1 decimal place as author_avg.
+--
+-- Output columns: title, views, author_avg
+-- Order matters: no
+--
+-- Hint: First work out one average per author, then compare each post to it.
+-- Hint: A CTE with avg(views) ... group by user_id joined back to posts,
+--         or avg(views) over (partition by user_id) inside a subquery.
+--
+-- Check it: python3 check.py 15
+-- Write your query below this line.
+

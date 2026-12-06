@@ -1,0 +1,17 @@
+-- 13 · Published versus drafts  (Intermediate)
+-- Concepts: conditional aggregation, filter
+--
+-- For each user who has at least one post, show their name,
+-- the number of published posts as published and the number of drafts as drafts,
+-- in ONE row per user. Sort by name.
+--
+-- Output columns: name, published, drafts
+-- Order matters: yes
+--
+-- Hint: You need two different counts from the same group of rows.
+-- Hint: count(*) filter (where p.status = 'published')
+--         or the portable form: sum(case when p.status = 'published' then 1 else 0 end)
+--
+-- Check it: python3 check.py 13
+-- Write your query below this line.
+
