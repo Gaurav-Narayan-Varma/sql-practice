@@ -10,6 +10,17 @@ create table users (
   created_at  text    not null    -- 'YYYY-MM-DD HH:MM'
 );
 
+create table posts (
+  id          integer primary key,
+  user_id     integer not null references users(id),
+  title       text    not null,
+  status      text    not null,   -- 'published' or 'draft'
+  views       integer not null,
+  created_at  text    not null
+);
+
+-- Data
+
 insert into users (id, name, email, country, is_active, created_at) values
   (1,  'Ava Patel',     'ava@example.com',   'US', 1, '2025-03-14 09:30'),
   (2,  'Ben Okafor',    'ben@example.com',   'NG', 1, '2025-04-02 18:05'),
@@ -23,15 +34,6 @@ insert into users (id, name, email, country, is_active, created_at) values
   (10, 'Jade Nguyen',   'jade@example.com',  'FR', 1, '2026-02-14 16:35'),
   (11, 'Kofi Mensah',   'kofi@example.com',  'NG', 1, '2026-03-22 12:10'),
   (12, 'Lena Vogel',    'lena@example.com',  'DE', 0, '2026-04-05 09:55');
-
-create table posts (
-  id          integer primary key,
-  user_id     integer not null references users(id),
-  title       text    not null,
-  status      text    not null,   -- 'published' or 'draft'
-  views       integer not null,
-  created_at  text    not null
-);
 
 insert into posts (id, user_id, title, status, views, created_at) values
   (1,  1,  'Getting started with Postgres',   'published', 1840, '2025-03-20 10:00'),

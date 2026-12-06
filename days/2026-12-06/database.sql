@@ -15,6 +15,26 @@ create table members (
   joined_on  text    not null    -- 'YYYY-MM-DD'
 );
 
+create table books (
+  id              integer primary key,
+  title           text    not null,
+  author          text    not null,
+  genre           text    not null,   -- fiction, sci-fi, mystery, cooking, science
+  published_year  integer not null,
+  pages           integer not null
+);
+
+create table loans (
+  id           integer primary key,
+  member_id    integer not null references members(id),
+  book_id      integer not null references books(id),
+  borrowed_on  text    not null,   -- 'YYYY-MM-DD'
+  due_on       text    not null,   -- borrowed_on + 21 days
+  returned_on  text                -- null while the book is still out
+);
+
+-- Data
+
 insert into members (id, name, city, joined_on) values
   (1, 'Maya Chen',    'Leeds',      '2024-02-11'),
   (2, 'Tom Walsh',    'York',       '2023-09-30'),
@@ -24,15 +44,6 @@ insert into members (id, name, city, joined_on) values
   (6, 'Liam Byrne',   'Leeds',      '2026-08-07'),
   (7, 'Aisha Bello',  'Manchester', '2024-11-23'),
   (8, 'Noah Fischer', 'York',       '2026-10-01');
-
-create table books (
-  id              integer primary key,
-  title           text    not null,
-  author          text    not null,
-  genre           text    not null,   -- fiction, sci-fi, mystery, cooking, science
-  published_year  integer not null,
-  pages           integer not null
-);
 
 insert into books (id, title, author, genre, published_year, pages) values
   ( 1, 'The Salt Orchard',      'Ines Varga',   'fiction', 2019, 312),
@@ -51,15 +62,6 @@ insert into books (id, title, author, genre, published_year, pages) values
   (14, 'The Quiet Witness',     'Paul Mercer',  'mystery', 2023, 372),
   (15, 'Lantern Street',        'Paul Mercer',  'mystery', 2018, 318),
   (16, 'Field Notes on Moss',   'Mira Kovac',   'science', 2024, 176);
-
-create table loans (
-  id           integer primary key,
-  member_id    integer not null references members(id),
-  book_id      integer not null references books(id),
-  borrowed_on  text    not null,   -- 'YYYY-MM-DD'
-  due_on       text    not null,   -- borrowed_on + 21 days
-  returned_on  text                -- null while the book is still out
-);
 
 insert into loans (id, member_id, book_id, borrowed_on, due_on, returned_on) values
   ( 1, 1,  1, '2026-09-02', '2026-09-23', '2026-09-18'),
