@@ -1,0 +1,14 @@
+-- Difficulty: 5 of 5
+-- Tables: answers/00_schema.sql (design step first). Amounts are integer cents.
+--
+-- Maya's balance in the Lisbon trip, step by step. One row per expense or
+-- settlement in that group that changes her balance (she paid it, has a share in
+-- it, or sent or received the settlement):
+--   happened_on   the expense's spent_on or the settlement's settled_on
+--   what          the expense's description, or 'settle up' for a settlement
+--   change_cents  how that one row moves her balance (same rules as 07)
+--   running_cents her balance after it
+-- In date order; on the same day, expenses before settlements.
+--
+-- Output columns: happened_on, what, change_cents, running_cents
+

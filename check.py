@@ -6,12 +6,21 @@ Each morning there's a folder in days/ named by date, e.g. days/2026-12-06/:
   01_*.sql …   the challenges, easiest first. Write your query under the comments.
   answers/     worked answers (try the hints first)
 
+Some days start with a design step instead of a ready-made database:
+  00_design.md  the brief: an app or a new feature, and what it has to support
+  00_schema.sql design the tables here (create table …), before reading anything else
+  answers/00_schema.sql  the reference design, with the reasons for each choice
+  The challenges then run on the reference design and its rows (answers/data.sql),
+  so compare your design with it before starting 01.
+
   python3 check.py                     check every challenge in the latest day
   python3 check.py 3 5                 check challenges 03 and 05 in the latest day
   python3 check.py 2026-12-04          check every challenge from another day
   python3 check.py 2026-12-04 7        check one challenge from another day
   python3 check.py 3 --show            also print what your query returned
   python3 check.py 3 --expected        also print the expected output (not the SQL)
+  python3 check.py 0                   check your design: does it build, are the references sound
+  python3 check.py 0 --compare         also print the reference design's tables next to yours
   python3 check.py --build             write the latest day's practice.db for the sqlite3 CLI
   python3 check.py --days              list the days
 
@@ -35,16 +44,148 @@ def all_days():
     return sorted(d for d in DAYS.iterdir() if d.is_dir() and DATE.fullmatch(d.name))
 
 
+DESIGN = "00_schema.sql"
+
+
+def db_files(day):
+    """The reference database: database.sql, or on a design day the reference
+    schema plus its rows."""
+    if (day / "database.sql").exists():
+        return [day / "database.sql"]
+    return [day / "answers" / DESIGN, day / "answers" / "data.sql"]
+
+
 def new_db(day, path=":memory:"):
     db = sqlite3.connect(path)
-    for f in ("database.sql",):
-        db.executescript((day / f).read_text())
+    for f in db_files(day):
+        db.executescript(f.read_text())
     db.commit()
     return db
 
 
 def challenges(day):
-    return [(f.name[:2], f) for f in sorted(day.glob("[0-9][0-9]_*.sql"))]
+    return [(f.name[:2], f) for f in sorted(day.glob("[0-9][0-9]_*.sql")) if f.name[:2] != "00"]
+
+
+def describe(db):
+    """{table: [(column, type, is_pk, (ref_table, ref_column) or None, is_unique)]}, plus
+    {table: [(from_columns, ref_table, to_columns)]} for foreign keys over several columns."""
+    tables = [r[0] for r in db.execute(
+        "select name from sqlite_master where type = 'table' and name not like 'sqlite_%' order by rowid")]
+    out, composite = {}, {}
+    for t in tables:
+        groups = {}
+        for r in db.execute(f'pragma foreign_key_list("{t}")'):
+            groups.setdefault(r[0], []).append(r)
+        fks, composite[t] = {}, []
+        for rows in groups.values():
+            if len(rows) == 1:  # from column -> (table, to column; None means its primary key)
+                fks[rows[0][3]] = (rows[0][2], rows[0][4])
+            else:
+                composite[t].append(([r[3] for r in rows], rows[0][2], [r[4] for r in rows]))
+        uniques = set()
+        for idx in db.execute(f'pragma index_list("{t}")'):
+            if idx[2]:
+                cols = [c[2] for c in db.execute(f'pragma index_info("{idx[1]}")')]
+                if len(cols) == 1:
+                    uniques.add(cols[0])
+        out[t] = [(c[1], c[2] or "?", c[5] > 0, fks.get(c[1]), c[1] in uniques)
+                  for c in db.execute(f'pragma table_info("{t}")')]
+    return out, composite
+
+
+def show_schema(described, indent="    "):
+    schema, composite = described
+    lines = []
+    for t, cols in schema.items():
+        lines.append(f"{indent}{t}")
+        for name, typ, pk, ref, uniq in cols:
+            tags = (["pk"] if pk else []) + (["unique"] if uniq else []) + \
+                   ([f"-> {ref[0]}" + (f".{ref[1]}" if ref[1] else "")] if ref else [])
+            lines.append(f"{indent}  {name:<16} {typ.lower():<9} {' '.join(tags)}".rstrip())
+        for frm, rt, to in composite[t]:
+            lines.append(f"{indent}  ({', '.join(frm)}) -> {rt}({', '.join(c or '?' for c in to)})")
+    return "\n".join(lines)
+
+
+def lint(db, described):
+    """Problems (the design is broken) and notes (worth a second look)."""
+    schema, composite = described
+    problems, notes = [], []
+    in_composite = {(t, c) for t, fks in composite.items() for frm, _, _ in fks for c in frm}
+    for t, fks in composite.items():
+        for frm, rt, to in fks:
+            if rt not in schema:
+                problems.append(f"{t}({', '.join(frm)}) references {rt}, which isn't a table")
+            else:
+                missing = [c for c in to if c and c not in {x[0] for x in schema[rt]}]
+                if missing:
+                    problems.append(f"{t}({', '.join(frm)}) references {rt}({', '.join(missing)}), "
+                                    "which isn't a column")
+    pks = {t: [c[0] for c in cols if c[2]] for t, cols in schema.items()}
+    for t, cols in schema.items():
+        if not pks[t]:
+            notes.append(f"{t} has no primary key: what identifies one row?")
+        names = {c[0] for c in cols}
+        for name, _, _, ref, _ in cols:
+            if ref:
+                rt, rc = ref
+                if rt not in schema:
+                    problems.append(f"{t}.{name} references {rt}, which isn't a table")
+                elif rc and rc not in {c[0] for c in schema[rt]}:
+                    problems.append(f"{t}.{name} references {rt}.{rc}, which isn't a column")
+            elif (t, name) in in_composite:
+                pass
+            elif name.lower().endswith("_id") or (name.lower().endswith("id") and name.lower() != "id"
+                                                  and name[-3:-2] == "_"):
+                notes.append(f"{t}.{name} looks like a reference but has no references clause")
+        refs = [c for c in cols if c[3]]
+        if len(refs) >= 2 and len(pks[t]) == 1 and pks[t][0] not in {c[0] for c in refs}:
+            uniq = any(i[2] and len(list(db.execute(f'pragma index_info("{i[1]}")'))) > 1
+                       for i in db.execute(f'pragma index_list("{t}")'))
+            if not uniq:
+                notes.append(f"{t} links {' and '.join(c[3][0] for c in refs)}: can the same pair appear "
+                             "twice? If not, say so with a unique (…) or a composite primary key")
+    return problems, notes
+
+
+def check_design(day, compare):
+    path = day / DESIGN
+    sql = strip_comments(path.read_text())
+    if not sql:
+        print(f"  -  00 design: not attempted yet (the brief is in 00_design.md)")
+        return False
+    db = sqlite3.connect(":memory:")
+    try:
+        db.executescript(sql)
+    except sqlite3.Error as e:
+        print(f"  ✗  00 design: SQL error: {e}")
+        return False
+    described = describe(db)
+    schema, composite = described
+    if not schema:
+        print("  ✗  00 design: no tables created")
+        return False
+    problems, notes = lint(db, described)
+    nrefs = sum(1 for cols in schema.values() for c in cols if c[3]) + \
+            sum(len(fks) for fks in composite.values())
+    summary = f"{len(schema)} tables, {nrefs} references"
+    if problems:
+        print(f"  ✗  00 design: {summary}, but:")
+    else:
+        print(f"  ✓  00 design: builds, {summary}")
+    for p in problems:
+        print(f"       ✗ {p}")
+    for n in notes:
+        print(f"       ? {n}")
+    if compare:
+        ref = sqlite3.connect(":memory:")
+        ref.executescript((day / "answers" / DESIGN).read_text())
+        print("  Yours:\n" + show_schema(described))
+        print("  Reference (the reasons are in answers/00_schema.sql):\n" + show_schema(describe(ref)))
+    elif not problems:
+        print("       Compare with the reference: python3 check.py 0 --compare")
+    return not problems
 
 
 def strip_comments(sql):
@@ -111,7 +252,8 @@ def main(argv):
         return 1
     if "--days" in argv:
         for d in days:
-            print(f"  {d.name}  {len(challenges(d))} challenges")
+            design = " + a design step" if (d / DESIGN).exists() else ""
+            print(f"  {d.name}  {len(challenges(d))} challenges{design}")
         return 0
 
     named = [a for a in argv if DATE.fullmatch(a)]
@@ -129,15 +271,22 @@ def main(argv):
         return 0
 
     show, expected = "--show" in argv, "--expected" in argv
+    side_by_side = "--compare" in argv
     wanted = {a.zfill(2) for a in argv if a.isdigit()}
+    design = (day / DESIGN).exists() and (not wanted or "00" in wanted)
     todo = [c for c in challenges(day) if not wanted or c[0] in wanted]
-    if not todo:
+    if not todo and not design:
         print(f"No matching challenges in {day.name}.")
         return 1
 
     print(f"{day.name}\n")
+    passed = total = 0
+    if design:
+        total += 1
+        passed += check_design(day, side_by_side or expected)
+        if todo:
+            print()
     db = new_db(day)
-    passed = 0
     for num, path in todo:
         text = path.read_text()
         answer = strip_comments((day / "answers" / path.name).read_text())
@@ -168,8 +317,9 @@ def main(argv):
         if expected:
             print("  Expected:\n" + table(*want))
 
-    print(f"\n{passed} of {len(todo)} passing.")
-    return 0 if passed == len(todo) else 1
+    total += len(todo)
+    print(f"\n{passed} of {total} passing.")
+    return 0 if passed == total else 1
 
 
 if __name__ == "__main__":

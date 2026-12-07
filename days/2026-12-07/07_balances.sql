@@ -1,0 +1,14 @@
+-- Difficulty: 4 of 5
+-- Tables: answers/00_schema.sql (design step first). Amounts are integer cents.
+--
+-- Each member's balance in each group, as balance_cents:
+--   what they paid for expenses − their shares
+--   + settlements they paid − settlements they received
+-- Positive means the group owes them; negative means they owe. Include every
+-- member. Sort by group name, then balance biggest first, then name.
+--
+-- Output columns: group_name, name, balance_cents
+--
+-- Careful: joining expenses, shares and settlements all onto members at once
+-- multiplies rows, and sums count things more than once. Check one person by hand.
+
