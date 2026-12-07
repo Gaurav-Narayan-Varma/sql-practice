@@ -6,3 +6,9 @@
 --
 -- Output columns: genre, book_count, avg_pages
 
+select genre, 
+       count(*) as book_count, 
+       round(avg(pages)) as avg_pages
+from books
+group by genre
+order by book_count desc, genre
